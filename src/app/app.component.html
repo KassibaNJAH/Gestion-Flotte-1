@@ -1,0 +1,16 @@
+
+<div class="app-container">
+  <app-navbar (toggleSidebar)="toggleSidebar()"></app-navbar>
+<app-sidebar [isCollapsed]="isCollapsed" (toggleSidebar)="toggleSidebar()"></app-sidebar>
+  <div class="content-wrapper">
+    <main class="main-content" [class.sidebar-collapsed]="isCollapsed">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+   <app-footer (toggleSidebar)="toggleSidebar()"></app-footer>
+</div>
+
+ 
+
+
+

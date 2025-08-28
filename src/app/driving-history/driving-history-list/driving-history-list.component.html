@@ -1,0 +1,91 @@
+<div class="container">
+  <div class="header">
+    <h1>Historiques de conduite</h1>
+    <button mat-raised-button color="primary" (click)="openAddDialog()">
+      <mat-icon>add</mat-icon> Ajouter un historique
+    </button>
+  </div>
+
+  <div class="filter-container">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-label>Rechercher</mat-label>
+      <input matInput (keyup)="applyFilter($event)" placeholder="Filtrer les historiques">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="date-filter">
+      <mat-label>Filtrer par date</mat-label>
+      <input matInput [matDatepicker]="picker" (dateChange)="filterByDate($event.value)">
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+  </div>
+
+  <div class="table-container">
+    <mat-card>
+      <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+      <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+        <!-- Date Column -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let history">
+            {{ history.date | date:'dd/MM/yyyy' }}
+          </td>
+        </ng-container>
+
+        <!-- Type Column -->
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let history">
+            <span class="type-badge" [ngClass]="getTypeClass(history.type)">
+              {{ history.type }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Driver Column -->
+        <ng-container matColumnDef="driver">
+          <th mat-header-cell *matHeaderCellDef>Conducteur</th>
+          <td mat-cell *matCellDef="let history">
+            <div class="driver-info" *ngIf="history.driver">
+              <strong>{{ history.driver.name }}</strong>
+              <div class="license">{{ history.driver.license_number }}</div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Vehicle Column -->
+        <ng-container matColumnDef="vehicle">
+          <th mat-header-cell *matHeaderCellDef>Véhicule</th>
+          <td mat-cell *matCellDef="let history">
+            <div class="vehicle-info" *ngIf="history.vehicule">
+              <strong>{{ history.vehicule.marque }} {{ history.vehicule.modele }}</strong>
+              <div class="plate">{{ history.vehicule.immatriculation }}</div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let history">
+            <div class="actions-container">
+              <button mat-icon-button color="primary" (click)="openEditDialog(history)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteHistory(history.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[10, 20, 50]" showFirstLastButtons></mat-paginator>
+    </mat-card>
+  </div>
+</div>

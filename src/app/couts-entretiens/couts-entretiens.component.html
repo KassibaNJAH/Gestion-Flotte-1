@@ -1,0 +1,149 @@
+<div class="rapport-container">
+  <div class="header">
+    <h1>Rapport des Coûts d'Entretien</h1>
+    <p>Générez des rapports personnalisés sur les coûts d'entretien de votre flotte</p>
+  </div>
+
+  <div class="filtres-section">
+    <form [formGroup]="rapportForm" (ngSubmit)="genererRapport()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Période</label>
+            <div class="date-range">
+              <input type="date" formControlName="date_debut" class="form-control" placeholder="Date début">
+              <span>à</span>
+              <input type="date" formControlName="date_fin" class="form-control" placeholder="Date fin">
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Type de véhicule</label>
+            <select formControlName="type_vehicule" class="form-control">
+              <option value="">Tous les types</option>
+              <option *ngFor="let type of filtres.types_vehicules" [value]="type">{{ type }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Marque</label>
+            <select formControlName="marque" class="form-control">
+              <option value="">Toutes les marques</option>
+              <option *ngFor="let marque of filtres.marques" [value]="marque">{{ marque }}</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Immatriculation</label>
+            <select formControlName="immatriculation" class="form-control">
+              <option value="">Toutes les immatriculations</option>
+              <option *ngFor="let immat of filtres.immatriculations" [value]="immat">{{ immat }}</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Conducteur</label>
+            <select formControlName="conducteur" class="form-control">
+              <option value="">Tous les conducteurs</option>
+              <option *ngFor="let conducteur of filtres.conducteurs" [value]="conducteur">{{ conducteur }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" (click)="resetForm()" class="btn btn-secondary">Réinitialiser</button>
+        <button type="submit" [disabled]="loading" class="btn btn-primary">
+          <span *ngIf="!loading">Générer Rapport</span>
+          <span *ngIf="loading">Génération en cours...</span>
+        </button>
+        <button type="button" (click)="genererPDF()" [disabled]="loading || !resultats" class="btn btn-success">
+          Télécharger PDF
+        </button>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="resultats" class="resultats-section">
+    <div class="summary-card">
+      <h3>Résumé du Rapport</h3>
+      <div class="summary-content">
+        <div class="summary-item">
+          <span class="label">Période:</span>
+          <span class="value">
+            {{ resultats.filtres.date_debut || 'Non spécifié' }} 
+            - {{ resultats.filtres.date_fin || 'Non spécifié' }}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Total dépensé:</span>
+          <span class="value highlight">{{ resultats.total_cout | currency:'TND':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Nombre d'entretiens:</span>
+          <span class="value">{{ resultats.entretiens.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="entretiens-list">
+  <h3>Détails des Entretiens</h3>
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Véhicule</th>
+          <th>Type d'entretien</th>
+          <th>Date réelle</th>
+          <th>Dépense unitaire</th>
+          <th>Statut</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let entretien of resultats.entretiens">
+          <td>
+            <strong>{{ entretien.vehicule.marque }} {{ entretien.vehicule.modele }}</strong><br>
+            <small class="text-muted">{{ entretien.vehicule.immatriculation }}</small>
+          </td>
+          <td>{{ entretien.type_entretien }}</td>
+          <td>{{ entretien.date_reelle | date:'dd/MM/yyyy' }}</td>
+          <td class="text-right">{{ entretien.cout | currency:'TND':'symbol':'1.2-2' }}</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'badge-primary': entretien.statut === 'planifié',
+              'badge-success': entretien.statut === 'effectué',
+              'badge-danger': entretien.statut === 'annulé',
+              'badge-warning': entretien.statut === 'reporté'
+            }">
+              {{ entretien.statut }}
+            </span>
+          </td>
+          <td>{{ truncateText(entretien.description, 50) }}</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="text-right"><strong>Total des dépenses:</strong></td>
+          <td class="text-right"><strong>&nbsp;{{ resultats.total_cout | currency:'TND':'symbol':'1.2-2'  }}</strong></td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</div>
+</div>

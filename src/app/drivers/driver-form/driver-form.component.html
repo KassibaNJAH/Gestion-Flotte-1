@@ -1,0 +1,113 @@
+<div class="form-container">
+  <h1>{{ isEditMode ? 'Modifier un conducteur' : 'Ajouter un nouveau conducteur' }}</h1>
+  
+  <form [formGroup]="driverForm" (ngSubmit)="onSubmit()" class="driver-form">
+    <div class="form-row">
+      <mat-form-field appearance="fill">
+        <mat-label>Nom complet</mat-label>
+        <input matInput formControlName="name" required>
+        <mat-error *ngIf="driverForm.get('name')?.hasError('required')">
+          Le nom est obligatoire
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Numéro de permis</mat-label>
+        <input matInput formControlName="license_number" required>
+        <mat-error *ngIf="driverForm.get('license_number')?.hasError('required')">
+          Le numéro de permis est obligatoire
+        </mat-error>
+        <mat-error *ngIf="driverForm.get('license_number')?.hasError('unique')">
+          Ce numéro de permis est déjà utilisé
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="fill">
+        <mat-label>Téléphone</mat-label>
+        <input matInput formControlName="phone" type="tel">
+        <mat-error *ngIf="driverForm.get('phone')?.hasError('maxlength')">
+          Le téléphone ne doit pas dépasser 20 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" required>
+        <mat-error *ngIf="driverForm.get('email')?.hasError('required')">
+          L'email est obligatoire
+        </mat-error>
+        <mat-error *ngIf="driverForm.get('email')?.hasError('email')">
+          Veuillez entrer un email valide
+        </mat-error>
+        <mat-error *ngIf="driverForm.get('email')?.hasError('unique')">
+          Cet email est déjà utilisé
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="fill">
+        <mat-label>Mot de passe</mat-label>
+        <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" [required]="!isEditMode">
+        <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword">
+          <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+        <mat-error *ngIf="driverForm.get('password')?.hasError('required')">
+          Le mot de passe est obligatoire
+        </mat-error>
+        <mat-error *ngIf="driverForm.get('password')?.hasError('minlength')">
+          Le mot de passe doit contenir au moins 8 caractères
+        </mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" *ngIf="isEditMode">
+        <mat-label>Nouveau mot de passe (optionnel)</mat-label>
+        <input matInput [type]="hideNewPassword ? 'password' : 'text'" formControlName="new_password">
+        <button mat-icon-button matSuffix (click)="hideNewPassword = !hideNewPassword">
+          <mat-icon>{{hideNewPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+        </button>
+        <mat-error *ngIf="driverForm.get('new_password')?.hasError('minlength')">
+          Le mot de passe doit contenir au moins 8 caractères
+        </mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Adresse</mat-label>
+        <textarea matInput formControlName="address" rows="2"></textarea>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row" *ngIf="isEditMode">
+      <mat-form-field appearance="fill">
+        <mat-label>Statut</mat-label>
+        <mat-select formControlName="is_active">
+          <mat-option [value]="true">Actif</mat-option>
+          <mat-option [value]="false">Inactif</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" *ngIf="vehicules.length > 0">
+        <mat-label>Véhicule assigné</mat-label>
+        <mat-select formControlName="vehicule_id">
+          <mat-option value="">Aucun véhicule</mat-option>
+          <mat-option *ngFor="let vehicule of vehicules" [value]="vehicule.id">
+            {{ vehicule.marque }} {{ vehicule.modele }} ({{ vehicule.immatriculation }})
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="form-actions">
+      <button mat-raised-button type="button" (click)="router.navigate(['/drivers'])">
+        Annuler
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="!driverForm.valid">
+        {{ isEditMode ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>

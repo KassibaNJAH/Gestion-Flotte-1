@@ -1,0 +1,57 @@
+<h1 mat-dialog-title>{{ data.mode === 'edit' ? 'Modifier' : 'Ajouter' }} un historique</h1>
+
+<div mat-dialog-content>
+  <form [formGroup]="historyForm" (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type" required>
+          <mat-option *ngFor="let type of historyTypes" [value]="type.value">
+            {{ type.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="date" required>
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <div class="form-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Conducteur</mat-label>
+        <mat-select formControlName="driver_id" required>
+          <mat-option *ngFor="let driver of drivers" [value]="driver.id">
+            {{ driver.name }} ({{ driver.license_number }})
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Véhicule</mat-label>
+        <mat-select formControlName="vehicule_id" required>
+          <mat-option *ngFor="let vehicle of vehicles" [value]="vehicle.id">
+            {{ vehicle.marque }} {{ vehicle.modele }} ({{ vehicle.immatriculation }})
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" rows="3"></textarea>
+    </mat-form-field>
+
+    <div class="form-actions">
+      <button mat-raised-button type="button" (click)="onCancel()">
+        Annuler
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="historyForm.invalid">
+        {{ data.mode === 'edit' ? 'Mettre à jour' : 'Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>
